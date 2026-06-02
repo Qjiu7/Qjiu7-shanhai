@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>妄想山海游戏辅助 - 山海小知识</title><link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Microsoft YaHei','PingFang SC',sans-serif;background:#0a0a12;min-height:100vh;overflow:hidden}
+.banner{width:100vw;height:100vh;position:relative;overflow:hidden}
+.banner-images{width:100%;height:100%;position:relative}
+.banner-images img{width:100%;height:100%;object-fit:cover;position:absolute;top:0;left:0;opacity:0;transition:opacity 1.2s ease-in-out}
+.banner-images img.active{opacity:1}
+.banner-overlay{position:absolute;top:0;left:0;width:100%;height:100%;background:linear-gradient(180deg,rgba(0,0,0,0.25)0%,rgba(0,0,0,0.55)100%);display:flex;flex-direction:column;z-index:1}
+.top-nav{position:relative;width:100%;background:#f5f0e8;display:flex;align-items:center;padding:8px 40px;box-shadow:0 2px 12px rgba(0,0,0,0.25);z-index:999;flex-shrink:0}
+.nav-home{border:none;background:transparent;cursor:pointer;font-family:inherit;padding:4px 0 4px 40px;text-align:left;outline:none;text-decoration:none}
+.nav-home .title{color:#2a2a2a;font-size:22px;font-weight:bold;letter-spacing:4px;line-height:1.2}
+.nav-home .subtitle{color:#e63946;font-size:11px;letter-spacing:2px;margin-top:1px}
+.nav-home:hover .title{color:#555}
+.nav-center{position:absolute;left:50%;transform:translateX(-50%);display:flex;gap:6px}
+.nav-btn-wrap{display:flex;flex-direction:column;align-items:center}
+.nav-btn{border:none;background:transparent;cursor:pointer;font-family:inherit;padding:8px 16px 4px 16px;font-size:14px;font-weight:bold;letter-spacing:2px;color:rgba(42,42,42,0.5);transition:color 0.25s;text-decoration:none}
+.nav-btn:hover{color:#2a2a2a}
+.nav-btn.active{color:#e63946}
+.nav-dot{width:5px;height:5px;border-radius:50%;background:transparent;transition:background 0.25s}
+.nav-dot.active{background:#e63946}
+.page-header{padding:24px 40px 12px 40px}
+.page-header h2{color:#fff;font-size:22px;letter-spacing:4px;text-shadow:0 0 30px rgba(138,43,226,0.3)}
+.page-body{flex:1;padding:0 40px 30px 40px;overflow-y:auto}
+.page-placeholder{display:flex;align-items:center;justify-content:center;height:100%;color:rgba(255,255,255,0.15);font-size:16px;letter-spacing:2px}
+.dots{position:absolute;bottom:30px;left:50%;transform:translateX(-50%);display:flex;gap:12px;z-index:3}
+.dots span{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,0.25);cursor:pointer;transition:all 0.3s}
+.dots span.active{background:#fff;width:28px;border-radius:5px}
+@media(max-width:768px){.top-nav{padding:6px 16px}.nav-home{padding-left:16px}.nav-home .title{font-size:18px}.nav-btn{padding:6px 14px;font-size:13px}.page-header{padding:16px 16px 8px 16px}.page-body{padding:0 16px 16px 16px}}
+</style></head>
+<body>
+<div class="banner">
+<div class="banner-images" id="bannerImages">
+<img src="Tp/1.png" alt="1" class="active"><img src="Tp/2.png" alt="2"><img src="Tp/3.png" alt="3"><img src="Tp/帝江.png" alt="帝江">
+</div>
+<div class="banner-overlay">
+<div class="top-nav">
+<a href="index.html" class="nav-home"><div class="title">妄想山海</div><div class="subtitle">— 游 戏 辅 助 —</div></a>
+<div class="nav-center">
+<div class="nav-btn-wrap"><a href="index.html" class="nav-btn">首页</a><span class="nav-dot"></span></div>
+<div class="nav-btn-wrap"><a href="bianyi.html" class="nav-btn">变异</a><span class="nav-dot"></span></div>
+<div class="nav-btn-wrap"><a href="ditu.html" class="nav-btn">地图</a><span class="nav-dot"></span></div>
+<div class="nav-btn-wrap"><a href="hunji.html" class="nav-btn">魂技</a><span class="nav-dot"></span></div>
+<div class="nav-btn-wrap"><a href="zhuangbei.html" class="nav-btn">装备</a><span class="nav-dot"></span></div>
+<div class="nav-btn-wrap"><a href="chongwu.html" class="nav-btn">宠物</a><span class="nav-dot"></span></div>
+<div class="nav-btn-wrap"><a href="wupin.html" class="nav-btn">物品</a><span class="nav-dot"></span></div>
+<div class="nav-btn-wrap"><a href="xiaozhishi.html" class="nav-btn active" style="color:#e63946;">山海小知识</a><span class="nav-dot active"></span></div>
+</div></div>
+<div class="page-header"><h2>山海小知识</h2></div>
+<div class="page-body"><div class="page-placeholder">山海小知识功能开发中...</div></div>
+</div>
+<div class="dots" id="dots"><span class="active"></span><span></span><span></span><span></span></div>
+</div>
+<script>
+let bannerIndex=0,TOTAL_BANNERS=4,bannerTimer=null;
+function showBanner(i){document.querySelectorAll('#bannerImages img').forEach((img,idx)=>img.classList.toggle('active',idx===i));document.querySelectorAll('#dots span').forEach((d,idx)=>d.classList.toggle('active',idx===i));}
+function nextBanner(){bannerIndex=(bannerIndex+1)%TOTAL_BANNERS;showBanner(bannerIndex);}
+function startBanner(){if(bannerTimer)clearInterval(bannerTimer);bannerTimer=setInterval(nextBanner,3500);}
+document.querySelectorAll('#dots span').forEach((dot,i)=>{dot.addEventListener('click',()=>{bannerIndex=i;showBanner(bannerIndex);clearInterval(bannerTimer);startBanner();});});
+startBanner();
+</script>
+</body>
+</html>

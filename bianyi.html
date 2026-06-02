@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>妄想山海游戏辅助 - 变异</title>
+    <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif; background: #0a0a12; min-height: 100vh; overflow: hidden; }
+        @keyframes jello { 0% { transform: scale(1); } 30% { transform: scale(1.08); } 50% { transform: scale(0.96); } 70% { transform: scale(1.02); } 100% { transform: scale(1); } }
+        .jello { animation: jello 0.5s ease; }
+        .banner { width: 100vw; height: 100vh; position: relative; overflow: hidden; }
+        .banner-images { width: 100%; height: 100%; position: relative; }
+        .banner-images img { width: 100%; height: 100%; object-fit: cover; position: absolute; top: 0; left: 0; opacity: 0; transition: opacity 1.2s ease-in-out; }
+        .banner-images img.active { opacity: 1; }
+        .banner-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(180deg, rgba(0,0,0,0.25) 0%, rgba(0,0,0,0.55) 100%); display: flex; flex-direction: column; z-index: 1; }
+        .top-nav { position: relative; width: 100%; background: #f5f0e8; display: flex; align-items: center; padding: 8px 40px; box-shadow: 0 2px 12px rgba(0,0,0,0.25); z-index: 999; flex-shrink: 0; }
+        .nav-home { border: none; background: transparent; cursor: pointer; font-family: inherit; padding: 4px 0 4px 40px; text-align: left; outline: none; text-decoration: none; }
+        .nav-home .title { color: #2a2a2a; font-size: 22px; font-weight: bold; letter-spacing: 4px; line-height: 1.2; }
+        .nav-home .subtitle { color: #e63946; font-size: 11px; letter-spacing: 2px; margin-top: 1px; }
+        .nav-home:hover .title { color: #555; }
+        .nav-center { position: absolute; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; }
+        .nav-btn-wrap { display: flex; flex-direction: column; align-items: center; }
+        .nav-btn { border: none; background: transparent; cursor: pointer; font-family: inherit; padding: 8px 16px 4px 16px; font-size: 14px; font-weight: bold; letter-spacing: 2px; color: rgba(42,42,42,0.5); transition: color 0.25s; text-decoration: none; }
+        .nav-btn:hover { color: #2a2a2a; }
+        .nav-btn.active { color: #e63946; }
+        .nav-dot { width: 5px; height: 5px; border-radius: 50%; background: transparent; transition: background 0.25s; }
+        .nav-dot.active { background: #e63946; }
+        .page-header { padding: 24px 40px 12px 40px; }
+        .page-header h2 { color: #fff; font-size: 22px; letter-spacing: 4px; text-shadow: 0 0 30px rgba(138,43,226,0.3); }
+        .page-body { flex: 1; padding: 0 40px 30px 40px; overflow-y: auto; }
+        .mutation-content { display: flex; flex-direction: column; height: 100%; }
+        .mode-switch { display: flex; gap: 0; margin-bottom: 18px; border-radius: 10px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); width: fit-content; }
+        .mode-btn { padding: 8px 20px; border: none; cursor: pointer; font-size: 13px; font-family: inherit; letter-spacing: 1px; background: rgba(255,255,255,0.04); color: rgba(255,255,255,0.4); transition: all 0.3s; }
+        .mode-btn:first-child { border-right: 1px solid rgba(255,255,255,0.06); }
+        .mode-btn.active { background: linear-gradient(135deg, #667eea, #764ba2); color: #fff; }
+        .mode-btn:hover:not(.active) { background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.6); }
+        .mutation-body { display: flex; gap: 20px; flex: 1; min-height: 0; }
+        .part-side { width: 100px; flex-shrink: 0; display: flex; flex-direction: column; gap: 10px; }
+        .part-side-btn { padding: 14px 10px; border: 2px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.04); color: rgba(255,255,255,0.55); border-radius: 12px; font-size: 14px; font-weight: bold; cursor: pointer; transition: all 0.3s; font-family: inherit; letter-spacing: 2px; text-align: center; }
+        .part-side-btn:hover { background: rgba(255,255,255,0.08); border-color: rgba(138,43,226,0.4); color: #fff; }
+        .part-side-btn.active { background: #2196F3; border-color: transparent; color: #fff; box-shadow: 0 6px 20px rgba(33,150,243,0.4); }
+        .word-side { flex: 1; background: rgba(0,0,0,0.25); border-radius: 14px; padding: 20px; overflow-y: auto; min-height: 300px; backdrop-filter: blur(4px); border: 1px solid rgba(255,255,255,0.04); }
+        .word-side::-webkit-scrollbar { width: 4px; }
+        .word-side::-webkit-scrollbar-track { background: transparent; }
+        .word-side::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 2px; }
+        .tier-group { margin-bottom: 14px; }
+        .tier-group:last-child { margin-bottom: 0; }
+        .tier-header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; padding-bottom: 4px; border-bottom: 1px solid rgba(255,255,255,0.06); }
+        .tier-name { font-size: 13px; font-weight: bold; letter-spacing: 1px; }
+        .tier-values { font-size: 11px; color: rgba(255,255,255,0.3); font-family: 'Consolas', monospace; letter-spacing: 1px; }
+        .tier-count { font-size: 11px; color: rgba(255,255,255,0.2); margin-left: auto; }
+        .word-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+        .word-tag { padding: 5px 12px; border-radius: 14px; font-size: 12px; cursor: pointer; transition: all 0.2s ease; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.6); user-select: none; }
+        .word-tag:hover { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.2); transform: translateY(-1px); }
+        .word-tag.selected { color: #fff; border-color: transparent; background: #e91e63; box-shadow: 0 4px 15px rgba(233,30,99,0.4); }
+        .word-tag.tier-1 { border-left: 3px solid #ffd700; }
+        .word-tag.tier-2 { border-left: 3px solid #00d2ff; }
+        .word-tag.tier-3 { border-left: 3px solid #a8e063; }
+        .no-words { color: rgba(255,255,255,0.2); text-align: center; padding: 50px 20px; font-size: 14px; }
+        .mutation-footer { margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.06); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+        .result-area { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+        .result-label { color: rgba(255,255,255,0.35); font-size: 12px; }
+        .result-badge { font-size: 18px; font-weight: bold; padding: 5px 20px; border-radius: 10px; letter-spacing: 2px; }
+        .result-badge.empty { color: rgba(255,255,255,0.12); background: rgba(255,255,255,0.03); font-size: 13px; }
+        .result-badge.tier-1 { color: #ffd700; background: rgba(255,215,0,0.1); border: 1px solid rgba(255,215,0,0.2); }
+        .result-badge.tier-2 { color: #00d2ff; background: rgba(0,210,255,0.1); border: 1px solid rgba(0,210,255,0.2); }
+        .result-badge.tier-3 { color: #38ef7d; background: rgba(56,239,125,0.1); border: 1px solid rgba(56,239,125,0.2); }
+        .result-stats { display: flex; gap: 8px; flex-wrap: wrap; }
+        .result-stats span { padding: 3px 10px; border-radius: 6px; font-size: 12px; }
+        .result-stats .s1 { background: rgba(255,215,0,0.1); color: #ffd700; }
+        .result-stats .s2 { background: rgba(0,210,255,0.1); color: #00d2ff; }
+        .result-stats .s3 { background: rgba(56,239,125,0.1); color: #a8e063; }
+        .part-select-group { display: flex; gap: 16px; justify-content: center; margin-top: 6px; flex-wrap: wrap; }
+        .part-select-btn { padding: 10px 28px; border: 2px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.04); color: rgba(255,255,255,0.55); border-radius: 12px; font-size: 14px; font-weight: bold; cursor: pointer; transition: all 0.3s; font-family: inherit; letter-spacing: 2px; }
+        .part-select-btn:hover { background: rgba(255,255,255,0.08); border-color: rgba(138,43,226,0.4); color: #fff; }
+        .part-select-btn.active { background: #2196F3; border-color: transparent; color: #fff; box-shadow: 0 6px 20px rgba(33,150,243,0.4); }
+        .dots { position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%); display: flex; gap: 12px; z-index: 3; }
+        .dots span { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,0.25); cursor: pointer; transition: all 0.3s; }
+        .dots span.active { background: #fff; width: 28px; border-radius: 5px; }
+        @media (max-width: 768px) {
+            .top-nav { padding: 6px 16px; }
+            .nav-home { padding-left: 16px; }
+            .nav-home .title { font-size: 18px; }
+            .nav-btn { padding: 6px 14px; font-size: 13px; }
+            .page-header { padding: 16px 16px 8px 16px; }
+            .page-body { padding: 0 16px 16px 16px; }
+            .mutation-body { flex-direction: column; }
+            .part-side { width: 100%; flex-direction: row; overflow-x: auto; }
+            .part-side-btn { flex: 1; padding: 8px; font-size: 12px; }
+            .word-side { min-height: 200px; }
+            .result-badge { font-size: 14px; padding: 4px 12px; }
+        }
+    </style>
+</head>
+<body>
+<div class="banner">
+    <div class="banner-images" id="bannerImages">
+        <img src="Tp/1.png" alt="1" class="active">
+        <img src="Tp/2.png" alt="2">
+        <img src="Tp/3.png" alt="3">
+        <img src="Tp/帝江.png" alt="帝江">
+    </div>
+    <div class="banner-overlay">
+        <div class="top-nav">
+            <a href="index.html" class="nav-home">
+                <div class="title">妄想山海</div>
+                <div class="subtitle">— 游 戏 辅 助 —</div>
+            </a>
+            <div class="nav-center">
+                <div class="nav-btn-wrap">
+                    <a href="index.html" class="nav-btn">首页</a>
+                    <span class="nav-dot"></span>
+                </div>
+                <div class="nav-btn-wrap">
+                    <a href="bianyi.html" class="nav-btn active" style="color:#e63946;">变异</a>
+                    <span class="nav-dot active"></span>
+                </div>
+                <div class="nav-btn-wrap">
+                    <a href="ditu.html" class="nav-btn">地图</a>
+                    <span class="nav-dot"></span>
+                </div>
+                <div class="nav-btn-wrap">
+                    <a href="hunji.html" class="nav-btn">魂技</a>
+                    <span class="nav-dot"></span>
+                </div>
+                <div class="nav-btn-wrap">
+                    <a href="zhuangbei.html" class="nav-btn">装备</a>
+                    <span class="nav-dot"></span>
+                </div>
+                <div class="nav-btn-wrap">
+                    <a href="chongwu.html" class="nav-btn">宠物</a>
+                    <span class="nav-dot"></span>
+                </div>
+                <div class="nav-btn-wrap">
+                    <a href="wupin.html" class="nav-btn">物品</a>
+                    <span class="nav-dot"></span>
+                </div>
+                <div class="nav-btn-wrap">
+                    <a href="xiaozhishi.html" class="nav-btn">山海小知识</a>
+                    <span class="nav-dot"></span>
+                </div>
+            </div>
+        </div>
+        <div class="page-header"><h2>变异查询</h2></div>
+        <div class="page-body">
+            <div class="mutation-content">
+                <div class="mode-switch">
+                    <button class="mode-btn active" onclick="switchMode('trait')" id="modeTraitBtn">特质 → 部位</button>
+                    <button class="mode-btn" onclick="switchMode('part')" id="modePartBtn">部位 → 特质</button>
+                </div>
+                <div class="mutation-body">
+                    <div id="modeTraitContent" style="width:100%;display:flex;flex-direction:column;">
+                        <div class="word-side" id="wordSideTrait"><div class="no-words">加载特质库中...</div></div>
+                    </div>
+                    <div id="modePartContent" style="width:100%;display:none;">
+                        <div style="display:flex;gap:20px;height:100%;">
+                            <div class="part-side">
+                                <button class="part-side-btn" data-part="角翅" onclick="selectPart('角翅')">角翅</button>
+                                <button class="part-side-btn" data-part="头背" onclick="selectPart('头背')">头背</button>
+                                <button class="part-side-btn" data-part="臂尾" onclick="selectPart('臂尾')">臂尾</button>
+                            </div>
+                            <div class="word-side" id="wordSidePart"><div class="no-words">👆 请先选择变异部位</div></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="mutation-footer">
+                    <div class="result-area">
+                        <span class="result-label">判定结果：</span>
+                        <span class="result-badge empty" id="resultBadge">等待选择...</span>
+                        <div class="result-stats" id="resultStats"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="dots" id="dots">
+        <span class="active"></span><span></span><span></span><span></span>
+    </div>
+</div>
+<script>
+    const TIER_VALUES = { '一档': '(302,372,438,509,579)', '二档': '(274,338,398,462,527)', '三档': '(237,305,258,416,474)' };
+    const TRAIT_LIST = [
+        "暗袭要害","岿然不动","拔山之力","霸下铁壁","不动如山","摧枯拉朽",
+        "电光石火","斗转星移","锋蚀刃锈","分筋错骨","固步自封",
+        "护体巫术","虎狼之势","后发先至","画地为牢","幻惑鳞粉","进退自如",
+        "见缝插针","皆醉独醒","棘甲岿然","坚不可摧","坚如磐石","角锋蚀甲",
+        "惊涛骇浪","柳暗花明","蛮威震吓","茹毛饮血","身陷囹圄",
+        "顺手牵羊","闪转腾挪","势不可挡","死斗不休","蜃兽",
+        "无所遁形","稳如泰山","无特质","亡羊补牢","无懈可击",
+        "先发制人","削铁无声","饮露餐风","蛛丝尘网"
+    ];
+    const DATA = {
+        "角翅": { "一档": ["电光石火","护体巫术","进退自如","见缝插针","皆醉独醒","身陷囹圄","顺手牵羊","无所遁形","稳如泰山","先发制人","饮露餐风"], "二档": ["无特质"], "三档": ["暗袭要害","拔山之力","霸下铁壁","摧枯拉朽","斗转星移","锋蚀刃锈","固步自封","虎狼之势","后发先至","画地为牢","幻惑鳞粉","棘甲岿然","坚不可摧","坚如磐石","角锋蚀甲","惊涛骇浪","岿然不动","柳暗花明","蛮威震吓","茹毛饮血","闪转腾挪","势不可挡","死斗不休","亡羊补牢","无懈可击","削铁无声","蛛丝尘网","蜃兽","不动如山"] },
+        "头背": { "一档": ["岿然不动","霸下铁壁","画地为牢","惊涛骇浪"], "二档": ["暗袭要害","拔山之力","霸下铁壁","摧枯拉朽","斗转星移","锋蚀刃锈","分筋错骨","固步自封","虎狼之势","后发先至","幻惑鳞粉","棘甲岿然","坚不可摧","坚如磐石","角锋蚀甲","柳暗花明","蛮威震吓","闪转腾挪","死斗不休","势不可挡","亡羊补牢","无懈可击","削铁无声","茹毛饮血","蛛丝尘网","无特质","蜃兽","不动如山"], "三档": ["电光石火","护体巫术","进退自如","见缝插针","皆醉独醒","身陷囹圄","顺手牵羊","稳如泰山","无所遁形","先发制人","饮露餐风"] },
+        "臂尾": { "一档": ["暗袭要害","拔山之力","摧枯拉朽","斗转星移","锋蚀刃锈","固步自封","虎狼之势","后发先至","幻惑鳞粉","棘甲岿然","坚不可摧","坚如磐石","角锋蚀甲","柳暗花明","蛮威震吓","茹毛饮血","闪转腾挪","死斗不休","势不可挡","亡羊补牢","无懈可击","削铁无声","蛛丝尘网","蜃兽","不动如山"], "二档": ["霸下铁壁","电光石火","护体巫术","画地为牢","进退自如","见缝插针","皆醉独醒","惊涛骇浪","岿然不动","身陷囹圄","顺手牵羊","稳如泰山","无所遁形","先发制人","饮露餐风","无特质"], "三档": [] }
+    };
+    let currentMode = 'trait', selectedTrait = null, selectedTraitPart = null, currentPart = null, selectedWord = null;
+    let bannerIndex = 0, TOTAL_BANNERS = 4, bannerTimer = null;
+    function showBanner(i) { document.querySelectorAll('#bannerImages img').forEach((img, idx) => img.classList.toggle('active', idx === i)); document.querySelectorAll('#dots span').forEach((d, idx) => d.classList.toggle('active', idx === i)); }
+    function nextBanner() { bannerIndex = (bannerIndex + 1) % TOTAL_BANNERS; showBanner(bannerIndex); }
+    function startBanner() { if (bannerTimer) clearInterval(bannerTimer); bannerTimer = setInterval(nextBanner, 3500); }
+    document.querySelectorAll('#dots span').forEach((dot, i) => { dot.addEventListener('click', () => { bannerIndex = i; showBanner(bannerIndex); clearInterval(bannerTimer); startBanner(); }); });
+    function triggerJello(el) { el.classList.remove('jello'); void el.offsetWidth; el.classList.add('jello'); }
+    function switchMode(mode) {
+        currentMode = mode; triggerJello(document.getElementById(mode === 'trait' ? 'modeTraitBtn' : 'modePartBtn'));
+        document.getElementById('modeTraitBtn').classList.toggle('active', mode === 'trait');
+        document.getElementById('modePartBtn').classList.toggle('active', mode === 'part');
+        document.getElementById('modeTraitContent').style.display = mode === 'trait' ? 'flex' : 'none';
+        document.getElementById('modePartContent').style.display = mode === 'part' ? 'block' : 'none';
+        if (mode === 'trait') { renderTraitWords(); renderTraitResult(); } else { renderPartWords(); renderPartResult(); }
+    }
+    function renderTraitWords() {
+        const c = document.getElementById('wordSideTrait');
+        let h = '<div class="tier-group"><div class="tier-header"><span class="tier-name" style="color:#aaa">特质库</span><span class="tier-count">' + TRAIT_LIST.length + '个</span></div><div class="word-grid">';
+        TRAIT_LIST.forEach(w => { h += '<span class="word-tag ' + (selectedTrait === w ? 'selected' : '') + '" onclick="selectTrait(\'' + w + '\')">' + w + '</span>'; });
+        h += '</div></div><div class="tier-group" style="margin-top:20px;"><div class="tier-header"><span class="tier-name" style="color:#aaa">部位</span></div><div class="part-select-group" style="margin-top:4px;">';
+        ['角翅','头背','臂尾'].forEach(p => { h += '<button class="part-select-btn ' + (selectedTraitPart === p ? 'active' : '') + '" onclick="selectTraitPart(\'' + p + '\')">' + p + '</button>'; });
+        h += '</div></div>'; c.innerHTML = h; renderTraitResult();
+    }
+    function selectTrait(w) { if (selectedTrait === w) { selectedTrait = null; selectedTraitPart = null; } else { selectedTrait = w; selectedTraitPart = null; } renderTraitWords(); }
+    function selectTraitPart(p) { selectedTraitPart = p; renderTraitWords(); }
+    function getTier(t, p) { if (!DATA[p]) return null; for (const ti of ['一档', '二档', '三档']) { if (DATA[p][ti] && DATA[p][ti].includes(t)) return ti; } return null; }
+    function renderTraitResult() {
+        const badge = document.getElementById('resultBadge'), stats = document.getElementById('resultStats');
+        if (!selectedTrait && !selectedTraitPart) { badge.className = 'result-badge empty'; badge.textContent = '请选择特质'; stats.innerHTML = ''; return; }
+        if (selectedTrait && !selectedTraitPart) { badge.className = 'result-badge empty'; badge.textContent = '请选择部位（角翅/头背/臂尾）'; stats.innerHTML = ''; return; }
+        if (!selectedTrait && selectedTraitPart) { badge.className = 'result-badge empty'; badge.textContent = '请先选择特质'; stats.innerHTML = ''; return; }
+        const tier = getTier(selectedTrait, selectedTraitPart);
+        const tc = tier === '一档' ? 'tier-1' : tier === '二档' ? 'tier-2' : 'tier-3';
+        if (tier) { badge.className = 'result-badge ' + tc; badge.textContent = tier + ' ' + (TIER_VALUES[tier] || ''); stats.innerHTML = '<span class="' + tc.replace('tier', 's') + '">' + tier + '</span>'; }
+        else { badge.className = 'result-badge empty'; badge.textContent = '该特质在此部位无匹配'; stats.innerHTML = ''; }
+    }
+    function getWordTier(p, w) { if (!DATA[p]) return null; for (const ti of ['一档', '二档', '三档']) { if (DATA[p][ti] && DATA[p][ti].includes(w)) return ti; } return null; }
+    function getTierClass(t) { return t === '一档' ? 'tier-1' : t === '二档' ? 'tier-2' : 'tier-3'; }
+    function getTierColor(t) { return t === '一档' ? '#ffd700' : t === '二档' ? '#00d2ff' : '#38ef7d'; }
+    function renderPartWords() {
+        const ws = document.getElementById('wordSidePart');
+        if (!currentPart) { ws.innerHTML = '<div class="no-words">👆 请先选择变异部位</div>'; return; }
+        const data = DATA[currentPart]; let h = '', has = false;
+        for (const ti of ['一档', '二档', '三档']) {
+            const tw = data[ti] || []; if (tw.length === 0) continue; has = true;
+            h += '<div class="tier-group"><div class="tier-header"><span class="tier-name" style="color:' + getTierColor(ti) + '">' + ti + '</span><span class="tier-values">' + (TIER_VALUES[ti] || '') + '</span><span class="tier-count">' + tw.length + '个</span></div><div class="word-grid">';
+            tw.forEach(w => { h += '<span class="word-tag ' + getTierClass(ti) + ' ' + (selectedWord === w ? 'selected' : '') + '" onclick="toggleWord(\'' + w + '\')">' + w + '</span>'; });
+            h += '</div></div>';
+        }
+        ws.innerHTML = has ? h : '<div class="no-words">该部位暂无特性词数据</div>';
+    }
+    function renderPartResult() {
+        const badge = document.getElementById('resultBadge'), stats = document.getElementById('resultStats');
+        if (!currentPart || !selectedWord) { if (currentMode === 'trait') return; badge.className = 'result-badge empty'; badge.textContent = !selectedWord ? '请选择特性词' : '请选择部位'; stats.innerHTML = ''; return; }
+        const tier = getWordTier(currentPart, selectedWord);
+        stats.innerHTML = tier ? '<span class="' + getTierClass(tier).replace('tier', 's') + '">' + tier + '</span>' : '';
+        if (tier) { badge.className = 'result-badge ' + getTierClass(tier); badge.textContent = tier + ' ' + (TIER_VALUES[tier] || ''); }
+        else { badge.className = 'result-badge empty'; badge.textContent = '未识别档位'; }
+    }
+    function toggleWord(w) { if (selectedWord === w) selectedWord = null; else selectedWord = w; renderPartWords(); if (currentMode === 'part') renderPartResult(); }
+    function selectPart(p) { currentPart = p; selectedWord = null; document.querySelectorAll('.part-side-btn').forEach(b => b.classList.toggle('active', b.dataset.part === p)); renderPartWords(); if (currentMode === 'part') renderPartResult(); }
+    function clearSelection() { if (currentMode === 'trait') { selectedTrait = null; selectedTraitPart = null; renderTraitWords(); } else { selectedWord = null; renderPartWords(); renderPartResult(); } }
+    startBanner(); renderTraitWords(); renderPartWords();
+</script>
+</body>
+</html>
