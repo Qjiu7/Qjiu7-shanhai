@@ -1,0 +1,245 @@
+/* ==========================================
+   妄想山海游戏辅助 - 公共样式表
+   适配: 手机 / 平板 / 桌面
+   ========================================== */
+
+/* ---- Reset & Base ---- */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+    background: #0a0a12;
+    min-height: 100vh;
+    overflow: hidden;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+}
+
+/* ---- Banner Background ---- */
+.banner { width: 100vw; height: 100vh; position: relative; overflow: hidden; }
+.banner-images { width: 100%; height: 100%; position: relative; }
+.banner-images img {
+    width: 100%; height: 100%; object-fit: cover;
+    position: absolute; top: 0; left: 0;
+    opacity: 0; transition: opacity 1.2s ease-in-out;
+}
+.banner-images img.active { opacity: 1; }
+.banner-overlay {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    background: linear-gradient(180deg, rgba(0,0,0,0.25) 0%, rgba(0,0,0,0.55) 100%);
+    display: flex; flex-direction: column; z-index: 1;
+}
+
+/* ---- Top Navigation Bar ---- */
+.top-nav {
+    position: relative; width: 100%;
+    background: #f5f0e8;
+    display: flex; align-items: center;
+    padding: 8px 40px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.25);
+    z-index: 999; flex-shrink: 0;
+    min-height: 52px;
+}
+.nav-home {
+    border: none; background: transparent; cursor: pointer;
+    font-family: inherit; padding: 4px 0 4px 40px;
+    text-align: left; outline: none; text-decoration: none;
+    flex-shrink: 0;
+}
+.nav-home .title {
+    color: #2a2a2a; font-size: 22px;
+    font-weight: bold; letter-spacing: 4px; line-height: 1.2;
+}
+.nav-home .subtitle {
+    color: #e63946; font-size: 11px; letter-spacing: 2px; margin-top: 1px;
+}
+.nav-home:hover .title { color: #555; }
+
+/* Desktop navigation - centered */
+.nav-center {
+    position: absolute; left: 50%;
+    transform: translateX(-50%);
+    display: flex; gap: 6px;
+    white-space: nowrap;
+}
+.nav-btn-wrap { display: flex; flex-direction: column; align-items: center; }
+.nav-btn {
+    border: none; background: transparent; cursor: pointer;
+    font-family: inherit; padding: 8px 16px 4px 16px;
+    font-size: 14px; font-weight: bold; letter-spacing: 2px;
+    color: rgba(42,42,42,0.5); transition: color 0.25s; text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+}
+.nav-btn:hover { color: #2a2a2a; }
+.nav-btn.active,
+.nav-btn.current { color: #e63946; }
+.nav-dot { width: 5px; height: 5px; border-radius: 50%; background: transparent; transition: background 0.25s; }
+.nav-dot.active { background: #e63946; }
+
+/* ---- Hamburger Menu Button (hidden on desktop) ---- */
+.nav-toggle {
+    display: none;
+    border: none; background: transparent; cursor: pointer;
+    padding: 8px; margin-left: auto;
+    width: 42px; height: 42px;
+    position: relative; z-index: 1001;
+    flex-shrink: 0;
+}
+.nav-toggle span {
+    display: block;
+    width: 24px; height: 2px;
+    background: #2a2a2a;
+    margin: 5px auto;
+    transition: all 0.3s ease;
+    border-radius: 2px;
+}
+.nav-toggle.active span:nth-child(1) {
+    transform: rotate(45deg) translate(5px, 5px);
+}
+.nav-toggle.active span:nth-child(2) { opacity: 0; }
+.nav-toggle.active span:nth-child(3) {
+    transform: rotate(-45deg) translate(5px, -5px);
+}
+
+/* ---- Mobile Overlay ---- */
+.nav-overlay {
+    display: none;
+    position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 998;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+.nav-overlay.show { opacity: 1; display: block; }
+
+/* ---- Mobile Navigation Dropdown ---- */
+.mobile-nav {
+    display: none;
+    position: fixed; top: 0; left: 0; right: 0;
+    background: #f5f0e8;
+    z-index: 999;
+    padding: 68px 16px 16px;
+    transform: translateY(-100%);
+    transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    border-radius: 0 0 18px 18px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.3);
+    max-height: 85vh;
+    overflow-y: auto;
+}
+.mobile-nav.show {
+    transform: translateY(0);
+    display: block;
+}
+.mobile-nav .nav-btn-wrap {
+    flex-direction: row;
+    justify-content: center;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(42,42,42,0.06);
+}
+.mobile-nav .nav-btn-wrap:last-child { border-bottom: none; }
+.mobile-nav .nav-btn {
+    font-size: 16px;
+    padding: 12px 24px;
+    letter-spacing: 3px;
+    display: block;
+    width: 100%;
+    text-align: center;
+}
+.mobile-nav .nav-dot { display: none; }
+
+/* ---- Page Components ---- */
+.page-header { padding: 24px 40px 12px 40px; flex-shrink: 0; }
+.page-header h2 {
+    color: #fff; font-size: 22px; letter-spacing: 4px;
+    text-shadow: 0 0 30px rgba(138,43,226,0.3);
+}
+.page-body { flex: 1; padding: 0 40px 30px 40px; overflow-y: auto; }
+.page-placeholder {
+    display: flex; align-items: center; justify-content: center;
+    height: 100%; color: rgba(255,255,255,0.15);
+    font-size: 16px; letter-spacing: 2px;
+}
+
+/* ---- Banner Indicator Dots ---- */
+.dots {
+    position: absolute; bottom: 30px; left: 50%;
+    transform: translateX(-50%); display: flex; gap: 12px; z-index: 3;
+}
+.dots span {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: rgba(255,255,255,0.25);
+    cursor: pointer; transition: all 0.3s;
+    -webkit-tap-highlight-color: transparent;
+}
+.dots span.active { background: #fff; width: 28px; border-radius: 5px; }
+
+/* ---- Scrollbar ---- */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 2px; }
+
+/* ---- Animations ---- */
+@keyframes jello {
+    0% { transform: scale(1); }
+    30% { transform: scale(1.08); }
+    50% { transform: scale(0.96); }
+    70% { transform: scale(1.02); }
+    100% { transform: scale(1); }
+}
+.jello { animation: jello 0.5s ease; }
+
+/* ==========================================
+   Responsive Breakpoints
+   ========================================== */
+
+/* ---- Tablet & Small Desktop (≤1024px) ---- */
+@media (max-width: 1024px) {
+    .top-nav { padding: 8px 20px; }
+    .nav-home { padding-left: 0; }
+    .nav-home .title { font-size: 20px; letter-spacing: 3px; }
+    .nav-home .subtitle { font-size: 10px; }
+    .page-header { padding: 20px 20px 10px 20px; }
+    .page-body { padding: 0 20px 20px 20px; }
+}
+
+/* ---- Mobile: Large (≤768px) ---- */
+@media (max-width: 768px) {
+    .top-nav { padding: 6px 12px; min-height: 48px; }
+    .nav-home .title { font-size: 18px; letter-spacing: 2px; }
+    .nav-home .subtitle { font-size: 10px; }
+    .page-header { padding: 14px 16px 8px 16px; }
+    .page-header h2 { font-size: 18px; }
+    .page-body { padding: 0 16px 16px 16px; }
+    .page-placeholder { font-size: 14px; }
+
+    /* Switch to hamburger menu */
+    .nav-center { display: none; }
+    .nav-toggle { display: block; }
+    .nav-overlay { display: block; }
+
+    /* Touch-friendly dots */
+    .dots { bottom: 16px; gap: 8px; }
+    .dots span { width: 8px; height: 8px; }
+    .dots span.active { width: 22px; }
+
+    /* Prevent body scroll when menu is open */
+    body.nav-open { overflow: hidden; }
+}
+
+/* ---- Mobile: Small (≤480px) ---- */
+@media (max-width: 480px) {
+    .top-nav { padding: 4px 10px; min-height: 44px; }
+    .nav-home .title { font-size: 16px; letter-spacing: 1px; }
+    .nav-home .subtitle { font-size: 9px; letter-spacing: 1px; }
+    .page-header h2 { font-size: 16px; letter-spacing: 2px; }
+
+    .mobile-nav { padding: 60px 12px 12px; }
+    .mobile-nav .nav-btn { font-size: 14px; padding: 10px 16px; }
+}
+
+/* ---- Mobile: Very Small (≤360px) ---- */
+@media (max-width: 360px) {
+    .nav-home .title { font-size: 14px; letter-spacing: 0; }
+    .nav-home .subtitle { display: none; }
+    .nav-toggle { width: 38px; height: 38px; }
+    .nav-toggle span { width: 20px; margin: 4px auto; }
+}
